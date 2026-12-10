@@ -51,3 +51,9 @@
 ## 推荐先装的量化技能
 quant_strategy_search、backtest_audit、backtest_ledger、data_quality_audit、ashare_research_search、ashare_announcement_search、time_series_analysis、matrix_risk_audit、experiment_registry、decision_journal、red_team_review、agent_orchestration、github_actions_pro、cron_monitoring、account_safety_guard
 （技能包下载地址见《技能清单-给另一个智能体》）
+
+## 九、2026-12-11 重建教训：两个 P0 缺陷作废 2.363x
+
+- 幸存者偏差：建库时按 2026-12 现名 ST 删历史，140/141 现 ST 股被踢出全段历史（2021 年 21% → 2026-11 93% 排除），所有终值倍数均为乐观偏。修复：宇宙按时点 isST 过滤，以历史当日状态为准。
+- 丢单 bug + 不可执行记账：回撤离场首日触发 3% 的交易被跳过（约 13%），补记为首日亏损后 2.363x → 1.666x；hold-0 当日收盘记账（1.403x）在 T+1 下不可执行，严格版只有 1.230x。以后报数只报 T+1 可执行口径。
+- 结果：重建宇宙（1500×3446，恐慌日 78）两独立实现逐数一致，新 R3 五线全不过，当前无主线。教训：主线数字必须经独立重建 + 红队复核才能进选股口径；一次证伪胜过十轮调参。
