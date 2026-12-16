@@ -1,8 +1,11 @@
-# Agent systems radar 2026-12-16 — adoptable rules
+# Agent systems radar 2026-12-16 (adopted)
 
-Sources dated 2026-12-14/15; full record in advanced-agent-systems.md §28.
+## 1. Dedupe evidence before voting/debate (echo effect)
+- Source: arXiv:2612.24280 (2026-12-15, preprint) https://arxiv.org/abs/2612.24280v1
+- Finding: shared facts repeated by many agents gain weight; 17-agent accuracy fell to 10.2% on HiddenBench. An 8-byte fact-fingerprint back-channel (relay only what a recipient lacks) raised Gemma 30.0%->93.8% with fewer tokens.
+- Rule: coordinator dedupes evidence by source/fact before aggregation — N citations of one fact count once; unique evidence flagged separately; dispatch broadcasts held-evidence fingerprints, workers return only increments.
 
-1. **Small judgments go to decision models first.** Gemini Decision 2 (2026-12-15, $0.10/1M input, $0 output, 120–170 ms) and open Nemotron 3.5 Decision 8B (~18 ms local) price the routing/review/triage layer. Before dispatching a full subagent for a yes/no or pick-one call, ask whether a decision model can do it; self-test calibration before trusting its probabilities (no p95 published).
-2. **Approval prompts will be turned off; guardrails live outside the agent.** Bloom Atlas (2026-12-14, 10k+ endpoints, vendor sample): ~1/5 sessions run with prompts off, 14% reach production. Platform defaults + sandbox + identity separation, few high-signal intercepts, log opt-outs. Never rely on the prompt layer alone.
-3. **Auto-fix loops need an attempt cap and a billing owner.** GitHub Agent Merge (2026-12-15) auto-fixes review comments org-wide, billed to the PR author. Any review-fix loop: cap attempts, attribute cost, measure recall/noise before widening.
-4. **Pin framework extensions by version + hash; protected commands are not overridable.** Google Agents CLI 1.18 (2026-12-15) ships experimental manifest v1alpha1 and recommends pinning + SHA-256; ADK Go 2.10.0 same day carried 10 breaking changes in a minor. Read breaking lists before upgrading any agent framework line.
+## 2. Every install line in a skill/plugin/MCP config is a supply-chain entry
+- Source: AIR Security Finders Keepers (2026-12-15) https://i10x.ai/news/ai-agent-skills-784-npm-names-taken-over-finders-keepers
+- Finding: 784 dangling npm names in agent instructions across ~2,000 repos now owned by others (760 security-placeholder, 24 anonymous runnable).
+- Rule: before any agent-run install, verify package owner, age, versions, source repo; pin version+hash; unverified package names never auto-execute. Audit local skill configs for dangling names.
