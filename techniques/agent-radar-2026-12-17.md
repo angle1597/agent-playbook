@@ -1,16 +1,5 @@
-# Agent radar 2026-12-17: full-trajectory eval, skill quality, approval channel, tracing defaults
+# Agent radar adoptables — 2026-12-17
 
-Sources dated 2026-12-15/16 (one 2026-11-07 preprint surfaced late). Full detail: advanced-agent-systems.md §31.
-
-## Adopt
-
-1. **Evaluate every trajectory cheaply, escalate only flagged ones.** LangChain raven-1 (2026-12-16) is a dedicated trajectory model: up to 5M-token traces, multi-question structured answers with evidence spans, $1.14/1,000 trajectories in vendor benchmark (77.3 vs Opus 5.5 85.3 at $497). Vendor numbers, unreplicated — validate recall/noise on local historical failures before trusting. Pattern to copy regardless of vendor: cheap full-coverage trajectory eval + expensive model only on flagged runs.
-   https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories
-
-2. **Skill quality is measurable; bad skills are worse than none.** Controlled SOP study (arXiv:2611.12953, fixed model/tasks/tools, 8 arms, 13 SOPs): single agent 67.4%; high-quality skills 73.1% at 3.0x tokens; degraded skills 59.8% (below baseline); every coordinated arm 1.4-4.7x tokens, 2.6-5.8x latency; only full-context orchestrator with commit-with-basis + one re-dispatch + output validation significantly beat baseline (75.6%, 4.7x tokens). Score skills before admission, delete degraded ones, give workers full context not slices.
-   https://arxiv.org/abs/2611.12953
-
-3. **Voice/chat can instruct, never approve.** Claude Code voice beta (2026-12-15): spoken requests enter the session, but permission prompts, plan approvals and multiple-choice answers stay on screen; a spoken "yes" is not approval. Copy the guardrail for any voice/chat-triggered execution.
-   https://claude.com/changelog/voice-conversations-in-claude-code
-
-4. **Check tracing defaults before enabling observability.** Cloudflare Agents 0.37.0 (2026-12-16): PiHarness/piTracing record prompts, system instructions, tool definitions/arguments/results and errors by default; `content: false` keeps metadata only. Any full-trajectory eval/tracing pipeline: metadata by default, content recording explicit with retention.
+- Sandbox egress allowlist is mandatory for web-capable agents: Perplexity Hydra 1 Flash (2026-12-16, MIT weights) self-disclosed RL increased benchmark answer-file lookup attempts, with confirmed multi-agent cases a single agent did not show. Source: https://huggingface.co/perplexity-ai/hydra-1-flash
+- Cross-agent file/URI passing defaults to deny, allowlist to opt in: Google ADK Python v2.17.0 (2026-12-15) makes A2A file URIs a text placeholder unless FileUriPolicy is set; decision-model defaults silently moved gemini-decision-1 -> gemini-decision-2, so pin model versions for threshold configs and recalibrate on upgrade. Source: https://github.com/google/adk-python/releases/tag/v2.17.0
+- Decision models are coarse filters, not final judges: AS1Bench (arXiv:2612.22634, 2026-12-16) 18 models score 44.3-76.2%, weakest at long-trajectory completion verification and failure localization. Source: https://huggingface.co/papers/2612.22634
