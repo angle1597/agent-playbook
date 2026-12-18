@@ -1,0 +1,8 @@
+# Agent radar 2026-12-19 — adoptable rules
+
+Sources: MCP reference servers v2.9.0 (2026-12-18) via https://vibecoding.inc/articles/mcp-servers-v2-9-0-git-credential-leak-filesystem-dos-fix ; OpenAI Agents JS 0.24.0 (2026-12-18) via https://radar.trulysovereign.com/items/e20798ea-3e0b-4cf3-8b1c-3496e0c3833f ; Vercel Workflow QuickJS (2026-12-17) https://vercel.com/changelog/workflow-sdk-now-supports-unlimited-events-per-run ; Hermes Agent v1.0.7/main (2026-12-18) via https://raziel.news/en/2026/12/sixteen-languages-hermes-agent-and-1-0-7-landed-overnight/
+
+1. Tool results enter model context, logs and outputs: redact for every credential shape, not just URLs (MCP git server leaked ext:: remote command lines with tokens). Security upgrades: check version-ordering traps — a semver fix ranked below old date versions is never offered as an upgrade; "no upgrade prompt" is not "up to date".
+2. Approval binds to this call with the tool definition as approved: saved approvals cannot authorize per-call MCP approvals, a changed tool definition means a new run, and prefetched tool definitions inherit the consuming agent's policy. Prior approval never inherits across calls, definitions, or loosened restrictions.
+3. Durable-execution recovery cost is an architecture variable: full event-log replay is a quadratic tax on long sessions; snapshot + replay-only-since-snapshot is the converging shape. Acceptance-test resume time vs history length, not just "it resumes".
+4. Trust boundary follows who wrote the content, not which tool returned it: any tool result carrying third-party text enters context wrapped as untrusted; write actions are not wrapped, reads of others' content always are. Bind RPC/A2A entry points to peer origin and tenant, not token alone.
