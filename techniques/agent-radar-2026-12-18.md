@@ -1,28 +1,23 @@
-# Agent radar 2026-12-18: scoped memory writes + conclusion-support check
+# Agent systems radar 2026-12-18: retire-and-replace, task handles, discovery funnel
 
-Sources (dated): Graphiti 1.0.0, 2026-12-16 GitHub release / 2026-12-17 Zep blog
-(https://www.getzep.com/blog/graphiti-release-announcement/); StatValidBench,
-arXiv:2612.26972, submitted 2026-12-16 (https://arxiv.org/abs/2612.26972v1);
-Claude Projects default-on for Team, 2026-12-17, Anthropic help center via
-https://jazz.security/dlp-explained/dlp-basics/claude-projects-on-by-default-team-plan-keep-disabled/
+Sources checked 2026-12-18 08:10 CST. Full record: advanced-agent-systems.md §35 (local).
 
-## Adopted rules
+## 1. Long-running subagents should retire, not persist (Microsoft Agensh 1.5)
+- arXiv:2612.26966 (2026-12-16), release 2026-12-15, github.com/microsoft/Agensh. Preprint, vendor-run, 5 hardest ProgramBench tasks.
+- Equal budget control: 96 agent-hours either as 1 agent x 96h or 16 agents x 6h; averaged, every cost-performance frontier point except the single agent's first checkpoints was a 16-agent team.
+- The 1.5 change vs 1.0: each agent decides when its claimed work is done, commits, publishes durable findings to shared context, and retires; harness spawns a fresh-context replacement. 1.0 agents persisted and kept refining their first claimed area.
+- Numbers (self-reported): Opus 5.5 ProgramBench 75.7% at $2,140/task vs 1.0 75.0% at $2,542.
+- Rule: cap subagent tenure by work block, hand off via shared files, replace with fresh context. Scale team size only with an equal agent-hours control; team size is a test-time scaling dimension to budget, not a default.
 
-1. **Memory writes carry a scope key, or they are rejected.** Graphiti 1.0 made
-   `group_id` mandatory on ingestion and UUID read/update/delete. Apply the same
-   to any shared agent memory: unscoped writes fail closed, so one team's facts
-   cannot pollute another's. Facts expire (validity window), never silently
-   deleted — old conclusions stay, marked superseded.
-2. **Verify the evidence-to-conclusion link before finalizing analysis.**
-   StatValidBench (6 models, 432 paired tasks): generic agent conclusions were
-   supported 74.1% of the time; adding target reconstruction + decision-evidence
-   record + pre-finalization support check raised it to 85.4% (+11.3pp).
-   "The workflow ran" is not acceptance; "the conclusion follows from the
-   recorded evidence under the stated conditions" is.
-3. **Model-written shared memory needs review + expiry.** Claude Projects
-   (default-on for Team 2026-12-17) starts every cloud thread from model-written
-   project memory. A fact mentioned once propagates everywhere. Memory writes
-   should be reviewable and expirable, not auto-trusted.
+## 2. Long tool calls return handles, not blocking waits (MCP TypeScript SDK 2.6.0)
+- Released 2026-12-17, protocol 2026-07-28, experimental extensions: Events (SEP-3415: webhook/push/poll, Mcp-Name header required, webhook SSRF hardening + retries), Tasks (SEP-2663: tools return durable task handles, tasks/get|update|cancel + waitFor, principal-scoped), Skills via extensions:[skills] (attach() deprecated).
+- Rule: design local tool/subtask interfaces as handle + poll/event wake, bind handles to the calling principal, pin exact versions for experimental protocol parts.
 
-Not adopted: installing Graphiti 1.0 now (PyPI still served 0.32.1 at the
-2026-12-17 check — verify channel/version match before any upgrade).
+## 3. Mass agent output needs a counted funnel (Anthropic Claude Conjectures)
+- Announced 2026-12-17: ~2.3M agent leads -> ~331k promising -> ~60k posted for human review -> ~690 closely reviewed by 17 scientists -> 270 published conjectures; 4 with preliminary lab support; up to $100M in external validation grants.
+- Caveats stated in coverage: importance mostly self-graded by Claude with uncalibrated probabilities; model comparisons confounded.
+- Rule: report every funnel stage count and rejection reason; final grading must not be by the producing agents; external validation is a real budgeted cost.
+
+## Also noted
+- Mistral Studio Workflows GA 2026-12-17 (Temporal durable orchestration; per-execution pricing from 2027-02-01: $0.04 self-hosted / $0.10 managed, tokens separate). Budget orchestration fees separately from token fees.
+- Claude Code 2.1.349 raised default concurrent subagents 20 -> 64 (32 on <=4GB). Do not follow vendor defaults: set concurrency from quota and verifier capacity explicitly.
